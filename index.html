@@ -13,7 +13,7 @@
   
   <!-- CSS Principal -->
   <link rel="stylesheet" href="styles.css">
-  <!-- ✅ NUEVO: CSS del Violentómetro -->
+  <!-- CSS del Violentómetro -->
   <link rel="stylesheet" href="violentometro.css">
   
   <!-- Leaflet CSS (Para el mapa) -->
@@ -23,7 +23,6 @@
 
 <header class="topbar">
   <a class="brand" href="#inicio">
-    <!-- LOGO DE LA PLATAFORMA -->
     <img src="imagen1.png" alt="Centinela Digital" class="brand-logo"
          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
     <span class="brand-shield" style="display:none;">✓</span>
@@ -36,7 +35,6 @@
     <a href="#reportar">Reportar</a>
     <a href="#consultar">Consultar folio</a>
     <a href="#orientacion">Orientación</a>
-    <!-- ✅ NUEVO: Enlace al Violentómetro -->
     <a href="#violentometro">Violentómetro</a>
     <a href="#aliados">Aliados</a>
     <a href="#documentos">Documentos</a>
@@ -91,7 +89,6 @@
       <p>Consulta las zonas con mayor incidencia delictiva reportada en el municipio para transitar con precaución.</p>
     </div>
     
-    <!-- CONTENEDOR DEL MAPA -->
     <div id="map"></div>
     
     <p class="muted" style="text-align: center; margin-top: 10px; font-size: 0.8rem;">* Puntos rojos: zonas de riesgo. Puntos azules: centros de apoyo.</p>
@@ -164,11 +161,27 @@
         <div class="form-row-2">
           <div>
             <label for="tipo">Tipo de situación</label>
-            <select id="tipo" name="tipo"><option value="">Selecciona...</option></select>
+            <!-- SELECT CON OPCIONES ESCRITAS DIRECTAMENTE -->
+            <select id="tipo" name="tipo" required>
+              <option value="">Selecciona...</option>
+              <option value="Acoso escolar">Acoso escolar</option>
+              <option value="Violencia física">Violencia física</option>
+              <option value="Violencia psicológica">Violencia psicológica</option>
+              <option value="Acoso sexual">Acoso sexual</option>
+              <option value="Ciberacoso">Ciberacoso</option>
+              <option value="Violencia familiar">Violencia familiar</option>
+            </select>
           </div>
           <div>
             <label for="area">Área relacionada (si la conoces)</label>
-            <select id="area" name="area"><option value="">Selecciona...</option></select>
+            <!-- SELECT CON OPCIONES ESCRITAS DIRECTAMENTE -->
+            <select id="area" name="area" required>
+              <option value="">Selecciona...</option>
+              <option value="Escolar">Escolar</option>
+              <option value="Familiar">Familiar</option>
+              <option value="Comunidad">Comunidad</option>
+              <option value="Redes sociales">Redes sociales</option>
+            </select>
           </div>
         </div>
         <div class="form-row-2">
@@ -278,7 +291,7 @@
     </div>
   </section>
 
-  <!-- ✅ NUEVO: VIOLENTOMETRO INTERACTIVO EN INGLÉS -->
+  <!-- VIOLENTOMETRO INTERACTIVO -->
   <section class="violentometro-section" id="violentometro">
     <div class="section-heading" style="margin-bottom: 20px;">
       <span class="eyebrow">KNOW THE SIGNS · CONOCE LAS SEÑALES</span>
@@ -370,13 +383,12 @@
         <a href="#reportar">Reportar</a>
         <a href="#aliados">Aliados</a>
         <a href="#documentos">Documentos</a>
-        <!-- ✅ NUEVO: Enlace al Violentómetro en el footer -->
         <a href="#violentometro">Violentómetro</a>
     </div>
     <p class="footer-note">&copy; 2026 Centinela Digital. Plataforma desarrollada para el <strong>CECyTEM</strong>.</p>
 </footer>
 
-<!-- Leaflet JS (Para el mapa, debe ir antes de app.js) -->
+<!-- Leaflet JS (Para el mapa) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <!-- jsPDF para generar el PDF del reporte -->
@@ -384,7 +396,7 @@
 
 <!-- Lógica de la página -->
 <script src="app.js"></script>
-<!-- ✅ NUEVO: Lógica del Violentómetro (debe ir después de app.js) -->
+<!-- Lógica del Violentómetro -->
 <script src="violentometro.js"></script>
 </body>
 </html>
