@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/chat/mensaje/{{mensajeId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "mensaje": "Mensaje editado vía PUT desde Postman"
+    }
+order: 13000

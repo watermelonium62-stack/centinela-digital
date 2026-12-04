@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "Centinela Digital - GET POST PUT DELETE",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "reporteId", "value": "1" },
+    { "key": "sosId", "value": "1" },
+    { "key": "mensajeId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "GET - Listar Reportes (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/reportes"
+      }
+    },
+    {
+      "name": "GET - Consultar Reporte por Folio",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reportes/CEN-2026-0001"
+      }
+    },
+    {
+      "name": "GET - Consultar Reporte por ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/reportes/{{reporteId}}"
+      }
+    },
+    {
+      "name": "GET - Alertas SOS Activas",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/sos"
+      }
+    },
+    {
+      "name": "GET - Centros de Apoyo / Aliados",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/aliados"
+      }
+    },
+    {
+      "name": "GET - Mensajes del Chat por Reporte",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/chat/{{reporteId}}"
+      }
+    },
+    {
+      "name": "POST - Crear Reporte (FormData)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "anonimo", "value": "true", "type": "text" },
+            { "key": "categoria", "value": "Acoso escolar", "type": "text" },
+            { "key": "riesgo", "value": "Alto", "type": "text" },
+            { "key": "incidente", "value": "Reporte de prueba con POST", "type": "text" },
+            { "key": "evidencia", "type": "file", "src": "" }
+          ]
+        },
+        "url": "{{baseUrl}}/api/reportes"
+      }
+    },
+    {
+      "name": "POST - Activar Alerta SOS",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitud\": 19.4167,\n  \"longitud\": -98.9333\n}"
+        },
+        "url": "{{baseUrl}}/api/sos"
+      }
+    },
+    {
+      "name": "POST - Enviar Mensaje de Contacto",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Contacto\",\n  \"correo\": \"prueba@correo.com\",\n  \"mensaje\": \"Mensaje de prueba desde Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/contacto"
+      }
+    },
+    {
+      "name": "POST - Enviar Mensaje al Chat",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mensaje\": \"Hola, necesito seguimiento de mi reporte.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/chat/{{reporteId}}"
+      }
+    },
+    {
+      "name": "PUT - Actualizar Reporte / Estatus",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estatus\": \"En atención\",\n  \"riesgo\": \"Medio\",\n  \"seguimiento\": \"Actualizado vía PUT desde Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/reportes/{{reporteId}}"
+      }
+    },
+    {
+      "name": "PUT - Actualizar / Atender Alerta SOS",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"Atendida\",\n  \"seguimiento\": \"Unidad notificada\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/sos/{{sosId}}"
+      }
+    },
+    {
+      "name": "PUT - Editar Mensaje del Chat",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mensaje\": \"Mensaje editado vía PUT desde Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/chat/mensaje/{{mensajeId}}"
+      }
+    },
+    {
+      "name": "DELETE - Eliminar Reporte por ID",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/reportes/{{reporteId}}"
+      }
+    },
+    {
+      "name": "DELETE - Eliminar Alerta SOS por ID",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/admin/sos/{{sosId}}"
+      }
+    },
+    {
+      "name": "DELETE - Eliminar Mensaje del Chat por ID",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/chat/mensaje/{{mensajeId}}"
+      }
+    }
+  ]
+}

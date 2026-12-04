@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/contacto"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nombre": "Prueba Contacto",
+      "correo": "prueba@correo.com",
+      "mensaje": "Mensaje de prueba desde Postman"
+    }
+order: 9000

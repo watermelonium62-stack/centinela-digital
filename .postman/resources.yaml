@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: aa9cbd46-4011-44b0-886d-715f8c9679c1
+
+cloudResources:
+  collections:
+    ../postman/collections/Centinela Digital - GET POST PUT DELETE: 61bf4961-9e49-4e72-a47b-96c01f6c1db6
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

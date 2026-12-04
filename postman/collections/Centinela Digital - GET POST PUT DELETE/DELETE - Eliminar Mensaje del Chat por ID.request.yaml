@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/chat/mensaje/{{mensajeId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{token}}
+order: 16000

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Admin - Centinela Digital</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="imagen1.png" alt="Centinela Digital" class="brand-logo" onerror="this.style.display='none';">
+      <b>CENTINELA <i>ADMIN</i></b>
+    </a>
+    <div style="display: flex; gap: 10px;">
+      <a href="/" class="btn outline">Ir al sitio</a>
+      <button id="btnLogout" class="btn outline" style="color: red; border-color: red;">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+      <div>
+        <h2>Gestión de Reportes</h2>
+        <p class="muted">Atiende y actualiza los casos de los alumnos.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn primary" onclick="exportarCSV()">⬇️ Exportar a Excel</button>
+          <button class="btn outline" onclick="abrirModalUsuarios()">👥 Usuarios</button>
+      </div>
+    </div>
+
+    <table class="tabla-reportes">
+      <thead>
+        <tr>
+          <th>Folio</th>
+          <th>Alumno</th>
+          <th>Tipo</th>
+          <th>Riesgo</th>
+          <th>Estatus</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaCuerpo">
+        <tr><td colspan="6">Cargando datos...</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <!-- MODAL DE GESTIÓN DE USUARIOS -->
+  <div id="modalUsuarios" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 800px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+        <h3>Gestión de Usuarios</h3>
+        <button class="close-modal" onclick="document.getElementById('modalUsuarios').classList.add('hidden')">✕</button>
+      </div>
+      
+      <table class="tabla-reportes" style="margin-top: 0;">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Estatus</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tablaUsuarios"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL DE GESTIÓN DE REPORTES Y CHAT -->
+  <div id="modalGestion" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 800px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+        <h3>Reporte <span id="modalFolio" style="color: var(--accent);"></span></h3>
+        <button class="close-modal" onclick="cerrarModal()">✕</button>
+      </div>
+      <div class="modal-chat">
+        <div>
+          <p><strong>Alumno:</strong> <span id="detalleAlumno"></span></p>
+          <p><strong>Incidente:</strong></p>
+          <textarea id="detalleIncidente" readonly rows="4" style="width:100%; background:#f9f9f9; padding:10px; border-radius:8px;"></textarea>
+          <label style="margin-top: 15px;">Actualizar Estatus</label>
+          <select id="nuevoEstatus" style="width: 100%;">
+            <option value="En revisión">En revisión</option>
+            <option value="En atención">En atención</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+          <label>Nota / Detalle (opcional)</label>
+          <input type="text" id="detalleEstatus" placeholder="Ej. Se canalizó a psicología...">
+          <button class="btn primary full-btn" onclick="guardarEstatus()">Guardar Cambios</button>
+        </div>
+        <div>
+          <label>Chat de Apoyo</label>
+          <div class="chat-box" id="chatBox"></div>
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Escribe un mensaje..." style="flex:1;">
+            <button class="btn primary" onclick="enviarMensaje()">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    const token = localStorage.getItem('centinela_token');
+    const userStr = localStorage.getItem('centinela_user');
+    let currentId = null;
+    let chatInterval = null;
+    let reportesData = []; // Para exportar
+
+    if (!token || !userStr) { alert("Acceso denegado."); window.location.href = '/'; }
+    if (JSON.parse(userStr).rol !== 'admin') { alert("No tienes permisos."); localStorage.clear(); window.location.href = '/'; }
+
+    const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    document.getElementById('btnLogout').addEventListener('click', () => { localStorage.clear(); window.location.href = '/'; });
+
+    async function fetchAPI(url, options = {}) {
+      const headers = options.headers || {};
+      headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(`${API}${url}`, { ...options, headers });
+      if (res.status === 401 || res.status === 403) { localStorage.clear(); window.location.href = '/'; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      return data;
+    }
+
+    // ── TABLA DE REPORTES ──
+    async function cargarTabla() {
+      try {
+        const data = await fetchAPI('/admin/reportes');
+        reportesData = data; // Guardar para el CSV
+        document.getElementById('tablaCuerpo').innerHTML = data.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.folio)}</strong></td>
+            <td>${escapeHtml(r.alumno_nombre || 'Anónimo')}</td>
+            <td>${escapeHtml(r.tipo || 'General')}</td>
+            <td class="riesgo-${escapeHtml(r.nivel_riesgo)}">${escapeHtml(r.nivel_riesgo)}</td>
+            <td><span class="status-pill">${escapeHtml(r.estatus)}</span></td>
+            <td><button class="btn-link" data-id="${r.id}" data-folio="${escapeHtml(r.folio)}" data-alumno="${escapeHtml(r.alumno_nombre || 'Anónimo')}">Atender Caso</button></td>
+          </tr>
+        `).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    // ── EXPORTAR A CSV (EXCEL) ──
+    function exportarCSV() {
+        if(reportesData.length === 0) return alert('No hay datos para exportar.');
+        const headers = ['Folio', 'Alumno', 'Tipo', 'Riesgo', 'Estatus', 'Fecha'];
+        const rows = reportesData.map(r => [r.folio, r.alumno_nombre || 'Anónimo', r.tipo, r.nivel_riesgo, r.estatus, new Date(r.fecha).toLocaleString()]);
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "reportes_centinela.csv");
+        document.body.appendChild(link);
+        link.click();
+    }
+
+    // ── MODAL DE USUARIOS ──
+    async function abrirModalUsuarios() {
+        document.getElementById('modalUsuarios').classList.remove('hidden');
+        try {
+            const usuarios = await fetchAPI('/admin/usuarios');
+            document.getElementById('tablaUsuarios').innerHTML = usuarios.map(u => `
+                <tr>
+                    <td>${escapeHtml(u.nombre)}</td>
+                    <td>${escapeHtml(u.correo)}</td>
+                    <td>${escapeHtml(u.rol)}</td>
+                    <td><span class="status-pill" style="background:${u.activo ? '#dcfce7' : '#fecaca'}; color:${u.activo ? '#166534' : '#991b1b'};">${u.activo ? 'Activo' : 'Suspendido'}</span></td>
+                    <td>
+                        <button class="btn-link" onclick="toggleUsuario(${u.id})">${u.activo ? 'Suspender' : 'Activar'}</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) { alert(e.message); }
+    }
+
+    async function toggleUsuario(id) {
+        if(!confirm('¿Cambiar el estado de este usuario?')) return;
+        try {
+            await fetchAPI(`/admin/usuarios/${id}/toggle`, { method: 'PUT' });
+            abrirModalUsuarios(); // Recargar tabla
+        } catch (e) { alert(e.message); }
+    }
+
+    // ── CHAT Y GESTIÓN DE REPORTES ──
+    document.getElementById('tablaCuerpo').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-id]');
+      if (!btn) return;
+      abrirModal(Number(btn.dataset.id), btn.dataset.folio, btn.dataset.alumno, '');
+    });
+
+    function abrirModal(id, folio, alumno, incidente) {
+      currentId = id;
+      document.getElementById('modalFolio').textContent = folio;
+      document.getElementById('detalleAlumno').textContent = alumno;
+      document.getElementById('detalleIncidente').value = incidente;
+      document.getElementById('modalGestion').classList.remove('hidden');
+      cargarChat(); chatInterval = setInterval(cargarChat, 3000);
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalGestion').classList.add('hidden');
+      clearInterval(chatInterval); currentId = null;
+    }
+
+    async function guardarEstatus() {
+      const estatus = document.getElementById('nuevoEstatus').value;
+      const detalle = document.getElementById('detalleEstatus').value;
+      try {
+        await fetchAPI(`/admin/reportes/${currentId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estatus, seguimiento: detalle }) });
+        alert('Estatus actualizado'); document.getElementById('detalleEstatus').value = ''; cargarTabla();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function cargarChat() {
+      if (!currentId) return;
+      try {
+        const msgs = await fetchAPI(`/chat/${currentId}`);
+        const box = document.getElementById('chatBox');
+        box.innerHTML = msgs.map(m => `
+          <div class="${m.remitente === 'orientador' ? 'msg-admin' : 'msg-user'}">
+            <small style="font-size: 0.7rem; color: #666; display:block;">${m.remitente === 'orientador' ? 'Tú' : 'Alumno'}</small>
+            ${escapeHtml(m.mensaje)}
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (e) { console.error(e); }
+    }
+
+    async function enviarMensaje() {
+      const input = document.getElementById('chatInput');
+      if (!input.value.trim()) return;
+      try {
+        await fetchAPI(`/chat/${currentId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensaje: input.value.trim() }) });
+        input.value = ''; cargarChat();
+      } catch (e) { alert(e.message); }
+    }
+
+    cargarTabla();
+  </script>
+</body>
+</html>

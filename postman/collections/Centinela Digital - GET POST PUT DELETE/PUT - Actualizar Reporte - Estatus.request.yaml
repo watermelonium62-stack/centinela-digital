@@ -1,0 +1,16 @@
+$kind: http-request
+name: PUT - Actualizar Reporte / Estatus
+url: "{{baseUrl}}/api/admin/reportes/{{reporteId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "estatus": "En atención",
+      "riesgo": "Medio",
+      "seguimiento": "Actualizado vía PUT desde Postman"
+    }
+order: 11000

@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reportes"
+method: POST
+headers:
+  Authorization: Bearer {{token}}
+body:
+  type: formdata
+  content:
+    - type: text
+      key: anonimo
+      value: "true"
+    - type: text
+      key: categoria
+      value: Acoso escolar
+    - type: text
+      key: riesgo
+      value: Alto
+    - type: text
+      key: incidente
+      value: Reporte de prueba con POST
+    - type: file
+      key: evidencia
+      src:
+        - ""
+order: 7000

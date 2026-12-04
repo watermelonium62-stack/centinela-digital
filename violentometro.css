@@ -1,0 +1,358 @@
+/* =========================================================
+   VIOLENTOMETRO — violentometro.css
+   ========================================================= */
+
+.violentometro-section {
+  padding: 60px 8%;
+  background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 50%, #fefce8 100%);
+  transition: background 0.3s;
+}
+
+body.dark-mode .violentometro-section {
+  background: linear-gradient(135deg, #1a0a0a 0%, #1c1208 50%, #1a1a08 100%);
+}
+
+.violentometro-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Barra de progreso del violentómetro */
+.violentometro-meter {
+  position: relative;
+  margin: 40px 0 30px;
+  height: 70px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+}
+
+.meter-segment {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  border-right: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.meter-segment:last-child { border-right: none; }
+
+.meter-segment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0);
+  transition: background 0.3s;
+}
+
+.meter-segment:hover::after,
+.meter-segment.active::after {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.meter-segment.active {
+  transform: scaleY(1.08);
+  z-index: 2;
+  box-shadow: 0 0 0 3px #fff, 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.segment-1 { background: #fbbf24; }
+.segment-2 { background: #f59e0b; }
+.segment-3 { background: #f97316; }
+.segment-4 { background: #ea580c; }
+.segment-5 { background: #dc2626; }
+.segment-6 { background: #b91c1c; }
+.segment-7 { background: #991b1b; }
+.segment-8 { background: #7f1d1d; }
+
+/* Leyenda del violentómetro */
+.violentometro-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Tarjeta de nivel seleccionado */
+.violentometro-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow-lg);
+  border-left: 6px solid var(--accent);
+  transition: all 0.4s ease;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+body.dark-mode .violentometro-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.violentometro-card.border-1 { border-left-color: #fbbf24; }
+.violentometro-card.border-2 { border-left-color: #f59e0b; }
+.violentometro-card.border-3 { border-left-color: #f97316; }
+.violentometro-card.border-4 { border-left-color: #ea580c; }
+.violentometro-card.border-5 { border-left-color: #dc2626; }
+.violentometro-card.border-6 { border-left-color: #b91c1c; }
+.violentometro-card.border-7 { border-left-color: #991b1b; }
+.violentometro-card.border-8 { border-left-color: #7f1d1d; }
+
+.violentometro-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.violentometro-card-icon {
+  font-size: 2.8rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--pale);
+  flex-shrink: 0;
+}
+
+.violentometro-card-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 0 0 4px;
+  transition: color 0.3s;
+}
+
+.violentometro-card-level {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.violentometro-card-desc {
+  font-size: 1.05rem;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.violentometro-examples {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  transition: background 0.3s;
+}
+
+body.dark-mode .violentometro-examples {
+  background: #0f172a;
+}
+
+.violentometro-examples h5 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0 0 10px;
+}
+
+.violentometro-examples ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.violentometro-examples li {
+  font-size: 0.92rem;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.violentometro-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+/* Navegación */
+.violentometro-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 12px;
+}
+
+.violentometro-nav-btn {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.violentometro-nav-btn:hover {
+  background: var(--pale);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.violentometro-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+body.dark-mode .violentometro-nav-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.dark-mode .violentometro-nav-btn:hover {
+  background: #334155;
+  border-color: var(--accent);
+}
+
+.violentometro-counter {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Alerta de emergencia */
+.violentometro-emergency {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  background: #fef2f2;
+  border: 2px solid var(--danger);
+  display: none;
+}
+
+.violentometro-emergency.show {
+  display: block;
+  animation: pulse-red 2s infinite;
+}
+
+body.dark-mode .violentometro-emergency {
+  background: #1a0a0a;
+}
+
+.violentometro-emergency p {
+  margin: 0 0 12px;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+body.dark-mode .violentometro-emergency p {
+  color: #fca5a5;
+}
+
+/* Leyenda inferior */
+.violentometro-footer-legend {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.violentometro-footer-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.violentometro-footer-legend-item .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  .violentometro-meter {
+    height: 50px;
+  }
+  .meter-segment {
+    font-size: 0.65rem;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    padding: 4px 2px;
+  }
+  .violentometro-card {
+    padding: 22px;
+  }
+  .violentometro-card-title {
+    font-size: 1.2rem;
+  }
+  .violentometro-card-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 2rem;
+  }
+  .violentometro-footer-legend {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .violentometro-section {
+    padding: 44px 5%;
+  }
+  .violentometro-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .violentometro-nav-btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 120px;
+  }
+}

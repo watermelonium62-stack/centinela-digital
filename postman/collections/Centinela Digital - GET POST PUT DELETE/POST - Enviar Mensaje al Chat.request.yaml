@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/chat/{{reporteId}}"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "mensaje": "Hola, necesito seguimiento de mi reporte."
+    }
+order: 10000

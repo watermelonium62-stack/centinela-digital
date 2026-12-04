@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET - Centros de Apoyo / Aliados
+url: "{{baseUrl}}/api/aliados"
+method: GET
+order: 5000

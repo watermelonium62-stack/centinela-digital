@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <title>Centinela Digital | CECyTEM</title>
+  <link rel="icon" href="imagen1.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Principal -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- ✅ NUEVO: CSS del Violentómetro -->
+  <link rel="stylesheet" href="violentometro.css">
+  
+  <!-- Leaflet CSS (Para el mapa) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#inicio">
+    <!-- LOGO DE LA PLATAFORMA -->
+    <img src="imagen1.png" alt="Centinela Digital" class="brand-logo"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <span class="brand-shield" style="display:none;">✓</span>
+    <span><b>CENTINELA <i>DIGITAL</i></b><small>PROTECCIÓN Y ACOMPAÑAMIENTO</small></span>
+  </a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  <nav id="mainNav">
+    <a href="#inicio">Inicio</a>
+    <a href="#mapa">Mapa de Riesgo</a>
+    <a href="#reportar">Reportar</a>
+    <a href="#consultar">Consultar folio</a>
+    <a href="#orientacion">Orientación</a>
+    <!-- ✅ NUEVO: Enlace al Violentómetro -->
+    <a href="#violentometro">Violentómetro</a>
+    <a href="#aliados">Aliados</a>
+    <a href="#documentos">Documentos</a>
+    <a href="#acceso" id="navAuthLink" class="nav-btn-highlight">Iniciar sesión</a>
+    <button type="button" id="quickExitBtn" class="btn-quick-exit" title="Salir inmediatamente">Salida rápida ✕</button>
+  </nav>
+</header>
+
+<main>
+  <!-- SECCIÓN HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-copy">
+      <span class="eyebrow">UN ESPACIO SEGURO PARA TI</span>
+      <h1>Tu seguridad<br><em>importa.</em></h1>
+      <p>Reporta una situación de violencia o acoso, recibe orientación inmediata y da seguimiento seguro a tu caso.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#reportar">Iniciar reporte</a>
+        <a class="btn outline" href="#mapa">Ver Mapa de Riesgo</a>
+        <button type="button" class="btn sos-inline-btn" id="heroSosBtn">🚨 Emergencia SOS</button>
+      </div>
+      <div class="hero-note"><span class="pulse"></span> Protección activa · Presiona <b>ESC</b> dos veces para salir rápido</div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="big-shield">✓</div>
+      <div class="art-caption">CENTINELA DIGITAL<br><small>Te acompañamos</small></div>
+    </div>
+  </section>
+
+  <!-- TARJETAS DE CONFIANZA -->
+  <section class="trust-grid" aria-label="Principios de la plataforma">
+    <article class="trust-card">
+      <span class="trust-icon">♙</span>
+      <div><h3>Privacidad</h3><p>Reporta de forma anónima o vinculada a tu cuenta con total resguardo.</p></div>
+    </article>
+    <article class="trust-card">
+      <span class="trust-icon">♡</span>
+      <div><h3>Acompañamiento</h3><p>Líneas directas de apoyo psicológico, jurídico y escolar.</p></div>
+    </article>
+    <article class="trust-card">
+      <span class="trust-icon">✧</span>
+      <div><h3>Respuesta Prioritaria</h3><p>Clasificación por nivel de riesgo y botón de auxilio inmediato.</p></div>
+    </article>
+  </section>
+
+  <!-- MAPA -->
+  <section class="section pale" id="mapa">
+    <div class="section-heading">
+      <span class="eyebrow">GEOLOCALIZACIÓN</span>
+      <h2>Mapa de Riesgo en <em>Chimalhuacán</em></h2>
+      <p>Consulta las zonas con mayor incidencia delictiva reportada en el municipio para transitar con precaución.</p>
+    </div>
+    
+    <!-- CONTENEDOR DEL MAPA -->
+    <div id="map"></div>
+    
+    <p class="muted" style="text-align: center; margin-top: 10px; font-size: 0.8rem;">* Puntos rojos: zonas de riesgo. Puntos azules: centros de apoyo.</p>
+  </section>
+
+  <!-- ACCESO / LOGIN -->
+  <section class="section" id="acceso">
+    <div class="section-heading">
+      <span class="eyebrow">CUENTA Y SEGUIMIENTO</span>
+      <h2>Acceso a <em>Centinela Digital</em></h2>
+      <p>Inicia sesión para guardar todos tus folios en un solo lugar o continúa sin registro.</p>
+    </div>
+
+    <div class="auth-grid" id="authFormsWrapper">
+      <div class="form-card auth-card">
+        <h3>Iniciar sesión</h3>
+        <form id="loginForm" novalidate>
+          <label for="loginEmail">Correo electrónico</label>
+          <input id="loginEmail" type="email" required placeholder="usuario@correo.com">
+          <label for="loginPassword">Contraseña</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••">
+          <button class="btn primary full-btn" type="submit">Entrar a mi cuenta</button>
+          <p class="form-message" id="loginMessage" role="status"></p>
+        </form>
+      </div>
+
+      <div class="form-card auth-card">
+        <h3>Crear cuenta nueva</h3>
+        <form id="registerForm" novalidate>
+          <label for="regName">Nombre o alias</label>
+          <input id="regName" type="text" required maxlength="120" placeholder="Ej. Alex López">
+          <label for="regEmail">Correo electrónico</label>
+          <input id="regEmail" type="email" required maxlength="150" placeholder="usuario@correo.com">
+          <label for="regPassword">Contraseña</label>
+          <input id="regPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres">
+          <button class="btn outline full-btn" type="submit">Registrarme</button>
+          <p class="form-message" id="registerMessage" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="form-card session-panel hidden" id="userSessionPanel">
+      <div class="session-header">
+        <div>
+          <span class="status-pill">Sesión activa</span>
+          <h3 id="sessionUserName">Usuario</h3>
+          <p class="muted" id="sessionUserEmail">correo@ejemplo.com</p>
+        </div>
+        <button class="btn outline" id="logoutBtn" type="button">Cerrar sesión</button>
+      </div>
+      <div class="user-reports-box">
+        <h4>Mis reportes vinculados</h4>
+        <div id="userReportsList" class="user-reports-list">
+          <p class="muted">Cargando historial...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTAR -->
+  <section class="section pale" id="reportar">
+    <div class="section-heading">
+      <span class="eyebrow">ESTAMOS PARA ESCUCHARTE</span>
+      <h2>Realiza un <em>reporte</em></h2>
+      <p>Comparte la información necesaria para que el equipo pueda evaluar y atender tu caso.</p>
+    </div>
+    <div class="form-card">
+      <div id="reportAuthBadge" class="report-badge muted">Modo: Reporte anónimo (inicia sesión para guardarlo en tu perfil)</div>
+      <form id="reportForm" novalidate>
+        <div class="form-row-2">
+          <div>
+            <label for="tipo">Tipo de situación</label>
+            <select id="tipo" name="tipo"><option value="">Selecciona...</option></select>
+          </div>
+          <div>
+            <label for="area">Área relacionada (si la conoces)</label>
+            <select id="area" name="area"><option value="">Selecciona...</option></select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label for="nivelRiesgo">Nivel de urgencia o riesgo</label>
+            <select id="nivelRiesgo" name="nivel_riesgo">
+              <option value="Bajo">Bajo — Situación preventiva o consulta</option>
+              <option value="Medio" selected>Medio — Requiere atención y seguimiento</option>
+              <option value="Alto">Alto — Riesgo inmediato o reiterado</option>
+            </select>
+          </div>
+          <div>
+            <label for="contactoSeguro">Contacto seguro (opcional)</label>
+            <input type="text" id="contactoSeguro" name="contacto_seguro" maxlength="150" placeholder="Teléfono o correo alterno">
+          </div>
+        </div>
+        <label for="incidente">Describe lo ocurrido</label>
+        <textarea id="incidente" name="incidente" rows="5" required minlength="10" maxlength="5000" placeholder="Escribe qué sucedió, cuándo y dónde ocurrió."></textarea>
+        <label for="evidencia">Evidencia opcional (imagen o PDF, máx. 10 MB)</label>
+        <input type="file" id="evidencia" name="evidencia" accept="image/*,.pdf">
+        <div class="form-foot">
+          <small>Al enviar, se generará un folio único y un comprobante PDF.</small>
+          <button class="btn primary" type="submit">Enviar reporte <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="form-message" id="reportMessage" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONSULTA POR FOLIO -->
+  <section class="section" id="consultar">
+    <div class="section-heading">
+      <span class="eyebrow">SEGUIMIENTO</span>
+      <h2>Consulta tu <em>reporte</em></h2>
+      <p>Ingresa el folio que recibiste al crear tu reporte.</p>
+    </div>
+    <div class="lookup-card">
+      <form id="lookupForm" class="lookup-inline">
+        <input id="folioInput" placeholder="Ej. CD-000001" required aria-label="Folio del reporte">
+        <button class="btn primary" type="submit">Consultar</button>
+      </form>
+      <div id="lookupResult" class="lookup-result"></div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTOS -->
+  <section class="section pale" id="documentos">
+    <div class="section-heading">
+      <span class="eyebrow">RECURSOS OFICIALES</span>
+      <h2>Documentos de <em>consulta</em></h2>
+      <p>Consulta en línea o descarga los documentos de referencia de la plataforma.</p>
+    </div>
+    <div class="pdf-grid">
+      <div class="pdf-card">
+        <h3>📄 Documento 1</h3>
+        <p class="muted">Guía / protocolo de actuación.</p>
+        <iframe class="pdf-viewer" src="docs/documento1.pdf#toolbar=0" title="Documento 1"></iframe>
+        <div class="pdf-actions">
+          <a class="btn primary" href="docs/documento1.pdf" download>⬇ Descargar</a>
+          <a class="btn outline" href="docs/documento1.pdf" target="_blank" rel="noopener">Abrir en pestaña</a>
+        </div>
+      </div>
+      <div class="pdf-card">
+        <h3>📄 Documento 2</h3>
+        <p class="muted">Directorio / marco normativo.</p>
+        <iframe class="pdf-viewer" src="docs/documento2.pdf#toolbar=0" title="Documento 2"></iframe>
+        <div class="pdf-actions">
+          <a class="btn primary" href="docs/documento2.pdf" download>⬇ Descargar</a>
+          <a class="btn outline" href="docs/documento2.pdf" target="_blank" rel="noopener">Abrir en pestaña</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALIADOS -->
+  <section class="section pale" id="aliados">
+    <div class="section-heading">
+      <span class="eyebrow">RED DE APOYO</span>
+      <h2>Directorio de <em>Aliados</em></h2>
+      <p>Instituciones y profesionales que brindan apoyo legal, psicológico y de refugio en Chimalhuacán.</p>
+    </div>
+    <div class="aliados-grid" id="aliadosGrid">
+      <p class="muted" style="text-align: center; width: 100%;">Cargando aliados...</p>
+    </div>
+  </section>
+
+  <!-- EMERGENCIAS -->
+  <section class="section" id="orientacion">
+    <div class="section-heading">
+      <span class="eyebrow">ATENCIÓN INMEDIATA</span>
+      <h2>Líneas de <em>Emergencia</em></h2>
+      <p>Si estás en peligro, llama a estos números. La ayuda es gratuita y confidencial.</p>
+    </div>
+    <div class="emergency-strip">
+      <div class="emergency-card">
+        <strong>911</strong>
+        <span>Emergencias generales</span>
+      </div>
+      <div class="emergency-card">
+        <strong>089</strong>
+        <span>Denuncia anónima</span>
+      </div>
+      <div class="emergency-card">
+        <strong>800 108 4053</strong>
+        <span>Línea de la Vida (Apoyo psicológico)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ✅ NUEVO: VIOLENTOMETRO INTERACTIVO EN INGLÉS -->
+  <section class="violentometro-section" id="violentometro">
+    <div class="section-heading" style="margin-bottom: 20px;">
+      <span class="eyebrow">KNOW THE SIGNS · CONOCE LAS SEÑALES</span>
+      <h2>The <em>Violentometer</em></h2>
+      <p>An interactive visual tool to identify the different levels of violence in a relationship. Click on each level to learn more.</p>
+    </div>
+    <div id="violentometroApp">
+      <!-- El violentómetro se genera dinámicamente con JavaScript -->
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section pale" id="faq">
+    <div class="section-heading">
+      <span class="eyebrow">PREGUNTAS FRECUENTES</span>
+      <h2>¿Tienes <em>dudas</em>?</h2>
+      <p>Respuestas rápidas a las preguntas más comunes.</p>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>¿Qué sucede después de enviar un reporte?</summary>
+        <p>El equipo responsable revisará la información y actualizará el estado del folio.</p>
+      </details>
+      <details>
+        <summary>¿Cómo consulto mi reporte?</summary>
+        <p>Usa el folio que aparece al enviar el reporte en la sección Consultar folio.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="section" id="contacto">
+    <div class="contact-section">
+      <div class="contact-copy">
+        <span class="eyebrow">CONTACTO</span>
+        <h2>¿Necesitas <em>ayuda</em>?</h2>
+        <p>Si tienes dudas o necesitas asistencia, escríbenos. Tu privacidad es nuestra prioridad.</p>
+      </div>
+      <div class="form-card contact-card">
+        <form id="contactForm" novalidate>
+          <label for="contactName">Nombre (opcional)</label>
+          <input type="text" id="contactName" maxlength="120" placeholder="Tu nombre o alias">
+          <label for="contactEmail">Correo electrónico</label>
+          <input type="email" id="contactEmail" required placeholder="usuario@correo.com">
+          <label for="contactMessage">Mensaje</label>
+          <textarea id="contactMessage" required minlength="5" placeholder="Escribe tu mensaje aquí..."></textarea>
+          <div class="form-foot" style="justify-content: flex-end;">
+            <button class="btn primary" type="submit">Enviar mensaje</button>
+          </div>
+          <p class="form-message" id="contactResult" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- BOTÓN SOS FLOTANTE -->
+<button class="floating-sos" id="floatingSosBtn" title="Ayuda Inmediata">🚨 SOS</button>
+
+<!-- MODAL SOS -->
+<div id="sosModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-header-sos">
+      <h3 style="color: var(--danger); margin: 0;">🚨 ALERTA SOS</h3>
+      <button class="close-modal" id="closeSosModal">✕</button>
+    </div>
+    <p>Si estás en peligro inminente, usa este botón para enviar tu ubicación y una alerta al equipo de seguridad.</p>
+    <label>Nota breve (opcional)</label>
+    <textarea id="sosNote" rows="2" placeholder="Ej. Me siento en riesgo..."></textarea>
+    <div class="sos-modal-actions">
+      <button class="sos-confirm-btn" id="confirmSosBtn">Enviar Alerta SOS Ahora</button>
+      <button class="btn outline" id="closeSosModalBtn" onclick="document.getElementById('sosModal').classList.add('hidden')">Cancelar</button>
+    </div>
+    <p class="form-message" id="sosStatusMsg" style="text-align: center; margin-top: 10px;"></p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <a class="footer-brand" href="#inicio">
+        <span class="brand-shield" style="display:flex; background-color:var(--accent);">✓</span>
+        <div>
+            <b>CENTINELA DIGITAL</b><br>
+            <small>Por un entorno seguro</small>
+        </div>
+    </a>
+    <div class="footer-links">
+        <a href="#inicio">Inicio</a>
+        <a href="#reportar">Reportar</a>
+        <a href="#aliados">Aliados</a>
+        <a href="#documentos">Documentos</a>
+        <!-- ✅ NUEVO: Enlace al Violentómetro en el footer -->
+        <a href="#violentometro">Violentómetro</a>
+    </div>
+    <p class="footer-note">&copy; 2026 Centinela Digital. Plataforma desarrollada para el <strong>CECyTEM</strong>.</p>
+</footer>
+
+<!-- Leaflet JS (Para el mapa, debe ir antes de app.js) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- jsPDF para generar el PDF del reporte -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Lógica de la página -->
+<script src="app.js"></script>
+<!-- ✅ NUEVO: Lógica del Violentómetro (debe ir después de app.js) -->
+<script src="violentometro.js"></script>
+</body>
+</html>

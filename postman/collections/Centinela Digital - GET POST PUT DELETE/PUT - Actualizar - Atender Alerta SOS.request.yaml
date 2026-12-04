@@ -1,0 +1,15 @@
+$kind: http-request
+name: PUT - Actualizar / Atender Alerta SOS
+url: "{{baseUrl}}/api/admin/sos/{{sosId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "estado": "Atendida",
+      "seguimiento": "Unidad notificada"
+    }
+order: 12000

@@ -1,0 +1,29 @@
+{
+  "name": "centinela-digital",
+  "version": "2.0.0",
+  "description": "Aplicación web Centinela Digital con seguridad JWT y Bcrypt",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.2",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.22.3",
+    "graphql": "^16.15.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.2",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.5.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "allowScripts": {
+    "@apollo/protobufjs@1.2.8": true
+  }
+}

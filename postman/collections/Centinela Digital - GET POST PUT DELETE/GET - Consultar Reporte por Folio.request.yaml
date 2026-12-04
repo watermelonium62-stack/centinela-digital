@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reportes/CEN-2026-0001"
+method: GET
+order: 2000

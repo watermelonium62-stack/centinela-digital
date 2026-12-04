@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/sos"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "latitud": 19.4167,
+      "longitud": -98.9333
+    }
+order: 8000
