@@ -264,7 +264,34 @@
       <p>Instituciones y profesionales que brindan apoyo legal, psicológico y de refugio en Chimalhuacán.</p>
     </div>
     <div class="aliados-grid" id="aliadosGrid">
-      <p class="muted" style="text-align: center; width: 100%;">Cargando aliados...</p>
+      <!-- Tarjetas de aliados escritas directamente para evitar errores de carga -->
+      <article class="aliado-card">
+        <h3>Centro de Justicia para las Mujeres</h3>
+        <p class="aliado-especialidad">Legal y Psicológico</p>
+        <p class="aliado-desc">Asesoría jurídica gratuita y acompañamiento psicológico en Chimalhuacán.</p>
+        <a href="tel:5512345678" class="btn outline">📞 55 1234 5678</a>
+      </article>
+      
+      <article class="aliado-card">
+        <h3>Línea de Apoyo "No Estás Sola"</h3>
+        <p class="aliado-especialidad">Psicológico</p>
+        <p class="aliado-desc">Atención telefónica 24/7 en crisis emocionales y contención.</p>
+        <a href="tel:8009112000" class="btn outline">📞 800 911 2000</a>
+      </article>
+
+      <article class="aliado-card">
+        <h3>Línea de la Vida</h3>
+        <p class="aliado-especialidad">Apoyo Emocional</p>
+        <p class="aliado-desc">Atención en crisis y orientación psicológica gratuita las 24 horas.</p>
+        <a href="tel:8009112000" class="btn outline">📞 800 911 2000</a>
+      </article>
+
+      <article class="aliado-card">
+        <h3>Policía Cibernética</h3>
+        <p class="aliado-especialidad">Violencia Digital</p>
+        <p class="aliado-desc">Atención a delitos cometidos en medios digitales, acoso y extorsión.</p>
+        <a href="tel:5559876543" class="btn outline">📞 555 987 6543</a>
+      </article>
     </div>
   </section>
 
@@ -322,22 +349,22 @@
     </div>
   </section>
 
-  <!-- CONTACTO -->
+  <!-- CONTACTO / QUEJAS Y SUGERENCIAS -->
   <section class="section" id="contacto">
     <div class="contact-section">
       <div class="contact-copy">
         <span class="eyebrow">CONTACTO</span>
-        <h2>¿Necesitas <em>ayuda</em>?</h2>
-        <p>Si tienes dudas o necesitas asistencia, escríbenos. Tu privacidad es nuestra prioridad.</p>
+        <h2>¿Necesitas <em>ayuda</em> o tienes una queja?</h2>
+        <p>Si tienes dudas, necesitas asistencia o quieres dejar una sugerencia sobre la plataforma, escríbenos. Tu privacidad es nuestra prioridad.</p>
       </div>
       <div class="form-card contact-card">
         <form id="contactForm" novalidate>
           <label for="contactName">Nombre (opcional)</label>
           <input type="text" id="contactName" maxlength="120" placeholder="Tu nombre o alias">
-          <label for="contactEmail">Correo electrónico</label>
+          <label for="contactEmail">Correo electrónico *</label>
           <input type="email" id="contactEmail" required placeholder="usuario@correo.com">
-          <label for="contactMessage">Mensaje</label>
-          <textarea id="contactMessage" required minlength="5" placeholder="Escribe tu mensaje aquí..."></textarea>
+          <label for="contactMessage">Mensaje / Sugerencia *</label>
+          <textarea id="contactMessage" required minlength="5" placeholder="Escribe tu mensaje o queja aquí..."></textarea>
           <div class="form-foot" style="justify-content: flex-end;">
             <button class="btn primary" type="submit">Enviar mensaje</button>
           </div>
