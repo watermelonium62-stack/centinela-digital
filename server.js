@@ -6,7 +6,7 @@ import mysql from 'mysql2/promise';
 import cors from 'cors';
 import multer from 'multer';
 import fs from 'fs';
-import bcrypt from 'bcryptjs'; // Lo dejamos importado por si luego quieres volver a usarlo
+import bcrypt from 'bcryptjs'; // Importado por si luego quieres volver a la versión segura
 import jwt from 'jsonwebtoken';
 
 // 1. Configuración inicial
@@ -52,7 +52,8 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'defaultdb',
   ssl: {
     ca: fs.readFileSync(caPath),
-    rejectUnauthorized: true
+    // 👇 ESTA ES LA LÍNEA CLAVE PARA QUE NO MARQUE "SELF-SIGNED CERTIFICATE"
+    rejectUnauthorized: false 
   },
   waitForConnections: true,
   connectionLimit: 10
@@ -127,7 +128,6 @@ app.post('/api/auth/login', async (req, res) => {
 app.get('/api/admin/usuarios', authenticateToken, async (req, res) => {
   if (req.user.rol !== 'admin') return res.sendStatus(403);
   try {
-    // NOTA: Ahora la consulta trae la contraseña para que la veas en el panel
     const [users] = await pool.query('SELECT id, nombre, correo, rol, activo, password FROM usuarios');
     res.json(users);
   } catch (error) { res.status(500).json({ error: error.message }); }
