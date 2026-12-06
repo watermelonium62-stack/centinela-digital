@@ -1,16 +1,14 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
 import mysql from 'mysql2/promise';
 import cors from 'cors';
 import multer from 'multer';
 import fs from 'fs';
-import bcrypt from 'bcryptjs'; // Importado por si luego quieres volver a la versión segura
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs'; 
 
 // 1. Configuración inicial
-dotenv.config();
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,35 +34,25 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 // =================================================================
-// 🗄️ CONEXIÓN A BASE DE DATOS (AIVEN + SSL)
+// 🗄️ CONEXIÓN A BASE DE DATOS (RAILWAY)
 // =================================================================
-const caPath = path.join(__dirname, 'ca.pem');
-if (!fs.existsSync(caPath)) {
-  console.error('❌ ERROR CRÍTICO: No se encontró el archivo ca.pem.');
-  process.exit(1);
-}
-
+// Railway proporciona estas variables automáticamente al conectar los servicios.
 const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME || 'defaultdb',
-  ssl: {
-    ca: fs.readFileSync(caPath),
-    // 👇 ESTA ES LA LÍNEA CLAVE PARA QUE NO MARQUE "SELF-SIGNED CERTIFICATE"
-    rejectUnauthorized: false 
-  },
+  host: process.env.MYSQLHOST,
+  port: process.env.MYSQLPORT || 3306,
+  user: process.env.MYSQLUSER,
+  password: process.env.MYSQLPASSWORD,
+  database: process.env.MYSQLDATABASE,
   waitForConnections: true,
   connectionLimit: 10
 });
 
 pool.getConnection()
   .then(conn => { 
-    console.log('✅ Conectado exitosamente a la base de datos MySQL en Aiven'); 
+    console.log('✅ Conectado exitosamente a la base de datos MySQL en Railway'); 
     conn.release(); 
   })
-  .catch(err => console.error('❌ Error conectando a la BD:', err.message));
+  .catch(err => console.error('❌ Error conectando a la BD de Railway:', err.message));
 
 // Middleware de Autenticación (JWT)
 const authenticateToken = (req, res, next) => {
@@ -90,12 +78,9 @@ app.post('/api/auth/registro', async (req, res) => {
     const [existing] = await pool.query('SELECT * FROM usuarios WHERE correo = ?', [correo]);
     if (existing.length > 0) return res.status(400).json({ error: 'El correo ya está registrado' });
 
-    // ⚠️ MODO PRUEBAS: Guardamos la contraseña tal cual (sin bcrypt)
-    // const hashedPassword = await bcrypt.hash(password, 10);
-    
     await pool.query(
       'INSERT INTO usuarios (nombre, correo, password, rol) VALUES (?, ?, ?, "alumno")',
-      [nombre, correo, password] // Guardamos texto plano
+      [nombre, correo, password] 
     );
     res.status(201).json({ success: true, message: 'Usuario registrado' });
   } catch (error) {
@@ -110,9 +95,6 @@ app.post('/api/auth/login', async (req, res) => {
     if (users.length === 0) return res.status(401).json({ error: 'Credenciales inválidas' });
 
     const user = users[0];
-    
-    // ⚠️ MODO PRUEBAS: Comparamos en texto plano
-    // const validPassword = await bcrypt.compare(password, user.password);
     if (password !== user.password) {
       return res.status(401).json({ error: 'Credenciales inválidas' });
     }
