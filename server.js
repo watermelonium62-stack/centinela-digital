@@ -7,6 +7,9 @@ import multer from 'multer';
 import fs from 'fs';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs'; 
+import dotenv from 'dotenv';
+
+dotenv.config(); // Para pruebas locales
 
 // 1. Configuración inicial
 const app = express();
@@ -19,7 +22,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname)); 
 
-// Configuración de subida de archivos (Evidencias)
+// Configuración de subida de archivos
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
 app.use('/uploads', express.static(uploadDir));
@@ -34,25 +37,40 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 // =================================================================
-// 🗄️ CONEXIÓN A BASE DE DATOS (RAILWAY)
+// 🗄️ CONEXIÓN A BASE DE DATOS (RAILWAY / LOCAL)
 // =================================================================
-// Railway proporciona estas variables automáticamente al conectar los servicios.
-const pool = mysql.createPool({
-  host: process.env.MYSQLHOST,
-  port: process.env.MYSQLPORT || 3306,
-  user: process.env.MYSQLUSER,
-  password: process.env.MYSQLPASSWORD,
-  database: process.env.MYSQLDATABASE,
-  waitForConnections: true,
-  connectionLimit: 10
-});
+// Detectamos si Railway nos dio una URL completa o variables separadas
+const dbConfig = process.env.MYSQL_URL 
+  ? process.env.MYSQL_URL 
+  : process.env.DATABASE_URL 
+    ? process.env.DATABASE_URL
+    : {
+        host: process.env.MYSQLHOST,
+        port: process.env.MYSQLPORT || 3306,
+        user: process.env.MYSQLUSER,
+        password: process.env.MYSQLPASSWORD,
+        database: process.env.MYSQLDATABASE,
+        waitForConnections: true,
+        connectionLimit: 10
+      };
 
+const pool = mysql.createPool(dbConfig);
+
+// Prueba de conexión con mensaje súper claro
 pool.getConnection()
   .then(conn => { 
-    console.log('✅ Conectado exitosamente a la base de datos MySQL en Railway'); 
+    console.log('=========================================');
+    console.log('✅ ¡CONECTADO EXITOSAMENTE A MYSQL EN RAILWAY!'); 
+    console.log('=========================================');
     conn.release(); 
   })
-  .catch(err => console.error('❌ Error conectando a la BD de Railway:', err.message));
+  .catch(err => {
+    console.error('=========================================');
+    console.error('❌ ERROR CRÍTICO DE CONEXIÓN A LA BD');
+    console.error('Mensaje:', err.message);
+    console.error('Revisa tus variables en Railway (MYSQLHOST, MYSQLUSER, etc.)');
+    console.error('=========================================');
+  });
 
 // Middleware de Autenticación (JWT)
 const authenticateToken = (req, res, next) => {
@@ -68,10 +86,9 @@ const authenticateToken = (req, res, next) => {
 };
 
 // =================================================================
-// 🛣️ RUTAS DE LA API
+// 🛣️ RUTAS DE LA API (Tus rutas originales)
 // =================================================================
 
-// --- AUTENTICACIÓN (MODO PRUEBAS: TEXTO PLANO) ---
 app.post('/api/auth/registro', async (req, res) => {
   try {
     const { nombre, correo, password } = req.body;
@@ -106,7 +123,6 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-// --- USUARIOS (Admin) ---
 app.get('/api/admin/usuarios', authenticateToken, async (req, res) => {
   if (req.user.rol !== 'admin') return res.sendStatus(403);
   try {
@@ -123,7 +139,6 @@ app.put('/api/admin/usuarios/:id/toggle', authenticateToken, async (req, res) =>
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-// --- REPORTES ---
 app.post('/api/reportes', upload.single('evidencia'), async (req, res) => {
   try {
     const { tipo, area, nivel_riesgo, incidente, contacto_seguro, usuario_id } = req.body;
@@ -162,7 +177,6 @@ app.get('/api/reportes/usuario', authenticateToken, async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-// --- ADMIN REPORTES ---
 app.get('/api/admin/reportes', authenticateToken, async (req, res) => {
   if (req.user.rol !== 'admin') return res.sendStatus(403);
   try {
@@ -187,7 +201,6 @@ app.put('/api/admin/reportes/:id', authenticateToken, async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-// --- CHAT ---
 app.get('/api/chat/:reporte_id', authenticateToken, async (req, res) => {
   try {
     const [msgs] = await pool.query('SELECT * FROM mensajes_chat WHERE reporte_id = ? ORDER BY fecha ASC', [req.params.reporte_id]);
@@ -204,7 +217,6 @@ app.post('/api/chat/:reporte_id', authenticateToken, async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-// --- SOS Y CONTACTO ---
 app.post('/api/sos', async (req, res) => {
   try {
     const { latitud, longitud, mensaje } = req.body;
@@ -223,7 +235,6 @@ app.post('/api/contacto', async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-// --- ALIADOS, TIPOS Y ÁREAS ---
 app.get('/api/aliados', async (req, res) => {
   try { const [rows] = await pool.query('SELECT * FROM aliados'); res.json(rows); } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -234,14 +245,12 @@ app.get('/api/areas', async (req, res) => {
   try { const [rows] = await pool.query('SELECT * FROM areas'); res.json(rows); } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// --- FRONTEND ---
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
-// Inicio del Servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`=========================================`);
-  console.log(`🚀 Servidor Centinela Digital en puerto ${PORT} (Modo Pruebas)`);
+  console.log(`🚀 Servidor Centinela Digital en puerto ${PORT}`);
   console.log(`=========================================`);
 });
